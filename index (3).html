@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея изображений</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            text-align: center;
+        }
+        .slider {
+            display: flex;
+            align-items: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .arrow {
+            font-size: 24px;
+            padding: 8px 14px;
+            cursor: pointer;
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .viewport {
+            overflow: hidden;
+            flex: 1;
+            margin: 0 10px;
+        }
+        .track {
+            display: flex;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
+        .slide {
+            flex: 0 0 33.3333%;
+            box-sizing: border-box;
+            padding: 5px;
+        }
+        .slide img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+        .dots {
+            margin-top: 15px;
+        }
+        .dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin: 0 5px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+        }
+        .dot.active {
+            background: #2b6cb0;
+        }
+        .pager-text {
+            margin-top: 8px;
+            font-size: 16px;
+        }
+        @media (max-width: 600px) {
+            .slide {
+                flex: 0 0 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Галерея</h2>
+
+    <div class="slider">
+        <button type="button" id="prev" class="arrow">←</button>
+
+        <div class="viewport">
+            <div id="track" class="track">
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=1" alt="Фото 1"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=2" alt="Фото 2"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=3" alt="Фото 3"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=4" alt="Фото 4"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=5" alt="Фото 5"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=6" alt="Фото 6"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=7" alt="Фото 7"></div>
+                <div class="slide"><img src="https://placehold.co/400x300/4a90e2/ffffff?text=8" alt="Фото 8"></div>
+            </div>
+        </div>
+
+        <button type="button" id="next" class="arrow">→</button>
+    </div>
+
+    <div id="dots" class="dots"></div>
+    <p id="pagerText" class="pager-text">Страница 1 из 3</p>
+
+    <script>
+        "use strict";
+
+        document.addEventListener("DOMContentLoaded", function () {
+            var track = document.getElementById("track"),
+                slides = document.getElementsByClassName("slide"),
+                dotsBox = document.getElementById("dots"),
+                pagerText = document.getElementById("pagerText"),
+                prevBtn = document.getElementById("prev"),
+                nextBtn = document.getElementById("next"),
+                currentPage = 0,
+                perView = 3,
+                totalPages = 3;
+
+            function getPerView() {
+                if (window.innerWidth <= 600) {
+                    return 1;
+                }
+                return 3;
+            }
+
+            function dotClick() {
+                currentPage = parseInt(this.getAttribute("data-index"), 10);
+                updateView();
+            }
+
+            function renderDots() {
+                var j,
+                    dot;
+                dotsBox.innerHTML = "";
+                for (j = 0; j < totalPages; j += 1) {
+                    dot = document.createElement("span");
+                    dot.className = "dot";
+                    if (j === currentPage) {
+                        dot.className = "dot active";
+                    }
+                    dot.setAttribute("data-index", String(j));
+                    dot.addEventListener("click", dotClick);
+                    dotsBox.appendChild(dot);
+                }
+            }
+
+            function updateView() {
+                perView = getPerView();
+                totalPages = Math.ceil(slides.length / perView);
+                if (currentPage >= totalPages) {
+                    currentPage = totalPages - 1;
+                }
+                if (currentPage < 0) {
+                    currentPage = 0;
+                }
+                track.style.transform = "translateX(-" + (currentPage * 100) + "%)";
+                pagerText.textContent = "Страница " + (currentPage + 1) + " из " + totalPages;
+                renderDots();
+            }
+
+            prevBtn.addEventListener("click", function () {
+                if (currentPage > 0) {
+                    currentPage -= 1;
+                    updateView();
+                }
+            });
+
+            nextBtn.addEventListener("click", function () {
+                if (currentPage < totalPages - 1) {
+                    currentPage += 1;
+                    updateView();
+                }
+            });
+
+            window.addEventListener("resize", updateView);
+
+            updateView();
+        });
+    </script>
+</body>
+</html>
